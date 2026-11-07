@@ -219,8 +219,8 @@ function callRoute(handler, method, url, body) {
   check('projects: cwd 绑定', resolved.record?.path === project && resolved.via === 'cwd', JSON.stringify(resolved.via))
   const byTitle = projects.resolveSession('s2', { cwd: '/elsewhere', title: 'proj-x 发布准备' })
   check('projects: 标题绑定', byTitle.record?.path === project && byTitle.via === 'title', JSON.stringify(byTitle.via))
-  const byHints = projects.resolveSession('s3', { cwd: '/elsewhere', title: '重做 DSH 用量插件设计', hints: ['usage-card/design-demo.html'] })
-  check('projects: 关键词/上下文绑定', byHints.record?.path === nested && byHints.via === 'context', JSON.stringify(byHints))
+  const byHints = projects.resolveSession('s3', { cwd: '/elsewhere', title: '重做 DSH 用量插件设计', hints: ['继续做 nested-usage 的样式'] })
+  check('projects: 项目名/上下文绑定', byHints.record?.path === nested && byHints.via === 'context', JSON.stringify(byHints))
   const byWorkspace = projects.resolveSession('s4', { cwd: join(root, 'container'), title: '', hints: [] })
   check('projects: 工作区下唯一项目直接锁定', byWorkspace.record?.path === nested && byWorkspace.via === 'cwd', JSON.stringify(byWorkspace))
   const byContext = projects.resolveSession('s4', { cwd: '/elsewhere', title: '随便聊聊', hints: ['我们继续做 proj-x 的 v1.6 发布'] })
@@ -389,6 +389,54 @@ function callRoute(handler, method, url, body) {
   check('projects: 提及多的赢',
     majority.record?.name === 'dsh-followup' && majority.via === 'context',
     JSON.stringify({ via: majority.via, name: majority.record?.name, match: majority.match }))
+
+  await rm(home, { recursive: true, force: true })
+  await rm(root, { recursive: true, force: true })
+}
+
+// -------------------------------------- 项目身份词匹配（PPT 误判回归）
+{
+  const home = await mkdtemp(join(tmpdir(), 'dsh-followup-nameonly-home-'))
+  const root = await mkdtemp(join(tmpdir(), 'dsh-followup-nameonly-root-'))
+  const demo = join(root, 'demoproj')
+  await mkdir(demo, { recursive: true })
+  // name/dir 不含 ppt，但 keywords 里有 skill/ppt：旧逻辑会被标题里的 skill 骗到
+  await writeFile(join(demo, 'package.json'), JSON.stringify({
+    name: 'demoproj',
+    version: '1.0.0',
+    keywords: ['skill', 'ppt', 'diagram', 'visualization'],
+  }))
+  await mkdir(join(home, 'storages'), { recursive: true })
+  await writeFile(join(home, 'storages', 'workspace.json'), JSON.stringify({
+    tables: { workspaces: { w1: { path: root } } },
+  }))
+  process.env.DSH_HOME = home
+  globalThis.fetch = async () => { throw new Error('offline in tests') }
+
+  const store = new ProjectStore()
+  await store.ready()
+  await store.scan()
+  const stampedAt = Date.now()
+  for (const record of Object.values(store.data.projects)) record.facts = { ...record.facts, netAt: stampedAt }
+
+  const ppt = store.resolveSession('ppt-1', {
+    cwd: '/elsewhere',
+    title: '/guizang-ppt-skill 帮我做一份 PPT',
+    hints: ['用 guizang-ppt-skill 做 PPT', '这份 PPT 要 19 页'],
+  })
+  check('projects: 只聊 skill/PPT 不绑定到项目', ppt.record === null && ppt.via === null, JSON.stringify(ppt))
+
+  const byName = store.resolveSession('ppt-2', { cwd: '/elsewhere', title: '继续做 demoproj 的发布', hints: [] })
+  check('projects: 标题里的项目名仍然绑定', byName.record?.name === 'demoproj' && byName.via === 'title', JSON.stringify(byName))
+
+  const byMentions = store.resolveSession('ppt-3', {
+    cwd: '/elsewhere',
+    title: '继续聊 PPT',
+    hints: ['再改改 demoproj 的结构', 'demoproj 的演示页也要'],
+  })
+  check('projects: 摘要里项目名出现两次仍然绑定',
+    byMentions.record?.name === 'demoproj' && byMentions.via === 'context',
+    JSON.stringify({ via: byMentions.via, name: byMentions.record?.name, match: byMentions.match }))
 
   await rm(home, { recursive: true, force: true })
   await rm(root, { recursive: true, force: true })
