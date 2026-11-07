@@ -103,6 +103,8 @@ window.__ModuleLoader__.load({
           reasonRunning: '正在跑',
           manualFirst: '手动标记优先',
           refreshUi: '刷新界面',
+          refreshHint: '重新读取项目与数据（不会重启界面）',
+          refreshed: '已刷新',
           statusDirty: '有改动',
           statusAhead: '待迭代',
           statusReady: '待发布',
@@ -200,7 +202,9 @@ window.__ModuleLoader__.load({
           reasonTeam: (n) => `${n} team tasks left`,
           reasonRunning: 'running',
           manualFirst: 'manual marks win',
-          refreshUi: 'Reload UI',
+          refreshUi: 'Refresh',
+          refreshHint: 'Re-read projects and data (no page reload)',
+          refreshed: 'Refreshed',
           statusDirty: 'dirty',
           statusAhead: 'needs iteration',
           statusReady: 'ready to publish',
@@ -331,6 +335,24 @@ window.__ModuleLoader__.load({
       if (sheetOpen) renderList()
       else maybeToast()
       if (sheetOpen && state.tab === 'projects') void refreshProjects()
+    }
+
+    /**
+     * 软刷新：清掉项目/头部的缓存，把数据重读一遍再重绘。
+     *
+     * 以前这里（和头部浮层那个按钮）是 window.location.reload()。在 DSH 桌面端
+     * 整页 reload = 整个客户端重新 boot，而 boot 是「要么全起来，要么整台起不来」：
+     * 只要有一个 immediately 插件在那一次 import 里失败（插件正在改、刚装完一半、
+     * 服务器还在重建 bundle），客户端就会直接退出——也就是用户看到的「点刷新就崩」。
+     * 插件自己刷新数据不需要动 boot，所以这里不再 reload。
+     */
+    async function refreshEverything() {
+      projectMetaCache = { at: 0, map: new Map() }
+      try {
+        headerCache.clear()
+      } catch { /* 头部还没注册过 */ }
+      emit()
+      await Promise.allSettled([refresh(), refreshProjects()])
     }
 
     /** 项目页签的数据（只在打开时拉）。 */
@@ -853,7 +875,7 @@ window.__ModuleLoader__.load({
       els.backdrop.addEventListener('click', closeSheet)
       els.close.addEventListener('click', closeSheet)
       root.querySelector('[data-act="refresh"]').addEventListener('click', () => {
-        window.location.reload()
+        void refreshEverything().then(() => flash(T.refreshed))
       })
       els.tabs.addEventListener('click', (event) => {
         const tab = event.target.closest?.('[data-tab]')?.getAttribute('data-tab')
@@ -1616,7 +1638,9 @@ window.__ModuleLoader__.load({
         type: 'button',
         className: 'fu-pop-reload',
         key: 'reload',
-        onClick: () => window.location.reload(),
+        title: T.refreshHint,
+        disabled: busy,
+        onClick: () => options.onRefresh(),
       }, `↻ ${T.refreshUi}`))
 
       return React.createElement('div', {
@@ -1796,26 +1820,41 @@ window.__ModuleLoader__.load({
       const badge = project === null ? ' fu-hbadge-quiet' : inferred ? ' fu-hbadge-soft' : ' fu-hbadge-on'
       const ended = data?.session?.endedAt !== null && data?.session?.endedAt !== undefined
 
-      const content = buildHeaderPopover({
-        project,
-        channel,
-        data,
-        busy,
-        picker,
-        pos,
-        popRef,
-        via,
-        onTogglePicker: () => {
-          setPicker((value) => !value)
-          setQuery('')
-        },
-        query,
-        onQuery: setQuery,
-        onMark: act,
-        onBind: bind,
-        onEnd: endSession,
-        onReopen: reopen,
-      })
+      /* 浮层里任何渲染错误都只毁掉这一层，不能把 header 槽位（乃至整个 boot）拖下水。 */
+      let content = null
+      try {
+        content = buildHeaderPopover({
+          project,
+          channel,
+          data,
+          busy,
+          picker,
+          pos,
+          popRef,
+          via,
+          onTogglePicker: () => {
+            setPicker((value) => !value)
+            setQuery('')
+          },
+          query,
+          onQuery: setQuery,
+          onMark: act,
+          onBind: bind,
+          onEnd: endSession,
+          onReopen: reopen,
+          onRefresh: () => {
+            if (typeof sessionId === 'string' && sessionId.length > 0) headerCache.delete(sessionId)
+            projectMetaCache = { at: 0, map: new Map() }
+            setQuery('')
+            setPicker(false)
+            void load()
+            void refresh()
+          },
+        })
+      } catch (error) {
+        console.warn('[dsh-followup] 头部浮层渲染失败，本次只显示按钮', error)
+        content = null
+      }
 
       return React.createElement(
         React.Fragment,

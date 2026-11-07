@@ -11,3 +11,6 @@ marketing/
 
 # internal release notes / PR drafts (local only)
 release/
+
+# local pre-edit backups (client.js.bak-…)
+*.bak-*
