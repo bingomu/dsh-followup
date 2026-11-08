@@ -1,7 +1,7 @@
 {
   "name": "@bingomu/dsh-followup",
   "version": "0.2.4",
-  "description": "A follow-through system for DSH: sidebar nudge, conversation-header control, ledger panel. 对话收尾系统：让每个对话都有始有终。",
+  "description": "跟进清单：跨对话记录待跟进事项，侧栏与对话头提醒，让每个对话都有始有终。 A follow-up list across conversations for DSH.",
   "type": "module",
   "main": "index.js",
   "license": "MIT",
@@ -19,12 +19,14 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
     "client.js",
     "lib",
+    "locale/*.json",
     "cordis.patch.yml",
     "icon.svg",
     "assets",
