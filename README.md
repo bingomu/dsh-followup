@@ -1,6 +1,6 @@
 # dsh-followup · 跟进
 
-![version](https://img.shields.io/badge/version-0.2.3-4d6bfe)
+![version](https://img.shields.io/badge/version-0.2.4-4d6bfe)
 [![license](https://img.shields.io/badge/license-MIT-4d6bfe)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.1--rc.2%2B-4d6bfe)](https://github.com/bingomu/dsh-followup)
 
@@ -125,14 +125,14 @@ AI 让对话、项目、任务的数量爆炸，注意力被切碎。头开得�
 ```bash
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
   plugin --profile desktop add \
-  "https://github.com/bingomu/dsh-followup/releases/download/v0.2.3/bingomu-dsh-followup-0.2.3.tgz"
+  "https://github.com/bingomu/dsh-followup/releases/download/v0.2.4/bingomu-dsh-followup-0.2.4.tgz"
 ```
 
 重新打开 App。
 
 - 网页版把 `--profile desktop` 换成 `--profile web`
-- 也可以从 [Release 页面](https://github.com/bingomu/dsh-followup/releases/tag/v0.2.3) 下载
-  `bingomu-dsh-followup-0.2.3.tgz`，再用 `file:/绝对路径` 安装
+- 也可以从 [Release 页面](https://github.com/bingomu/dsh-followup/releases/tag/v0.2.4) 下载
+  `bingomu-dsh-followup-0.2.4.tgz`，再用 `file:/绝对路径` 安装
 - 完整步骤（找 CLI、PATH、排错、卸载）：[docs/install-from-release.md](docs/install-from-release.md)
 
 ### 从源码
@@ -164,7 +164,7 @@ dsh plugin --profile desktop remove @bingomu/dsh-followup
 ## 开发自检
 
 ```bash
-node tests/run.mjs          # 日期 / 存储 / 工具 / 路由 / 项目 / 会话，48 项
+node tests/run.mjs          # 日期 / 存储 / 工具 / 路由 / 项目 / 会话，60 项
 ```
 
 UI 单看（不需要装进 App，`mode` 可选 sheet / projects / header）：

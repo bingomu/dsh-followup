@@ -83,14 +83,14 @@ A system-prompt section teaches every agent to record things when the user says 
 ```bash
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
   plugin --profile desktop add \
-  "https://github.com/bingomu/dsh-followup/releases/download/v0.2.3/bingomu-dsh-followup-0.2.3.tgz"
+  "https://github.com/bingomu/dsh-followup/releases/download/v0.2.4/bingomu-dsh-followup-0.2.4.tgz"
 ```
 
 Reopen the app.
 
 - For `dsh web`, use `--profile web` instead of `--profile desktop`
-- You can also download `bingomu-dsh-followup-0.2.3.tgz` from the
-  [release page](https://github.com/bingomu/dsh-followup/releases/tag/v0.2.3) and install with `file:/absolute/path`
+- You can also download `bingomu-dsh-followup-0.2.4.tgz` from the
+  [release page](https://github.com/bingomu/dsh-followup/releases/tag/v0.2.4) and install with `file:/absolute/path`
 - Full walkthrough (finding the CLI, PATH, troubleshooting, uninstall): [docs/install-from-release.md](docs/install-from-release.md)
 
 ### From source
@@ -117,7 +117,7 @@ Local development uses a link in the profile's `dependencies` + `bundles`, then 
 ## Development
 
 ```bash
-node tests/run.mjs   # dates, store, tools, routes, projects, sessions, schedules — 48 checks
+node tests/run.mjs   # dates, store, tools, routes, projects, sessions, schedules — 60 checks
 ```
 
 ## Boundaries

@@ -35,7 +35,8 @@
     "LICENSE",
     "CHANGELOG.md",
     "docs",
-    "SPONSORS.md"
+    "SPONSORS.md",
+    "screenshots.json"
   ],
   "dsh": {
     "bundle": {
@@ -47,7 +48,7 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.2.0-rc.2": "compatible"
+        "0.2.2-rc.1": "compatible"
       }
     }
   },
